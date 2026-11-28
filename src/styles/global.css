@@ -21,6 +21,14 @@
   --accent-ink: #3a1a00;
   --accent-soft: rgb(239 147 6 / 0.13);
 
+  /* Primary buttons, the sticky nav and the mobile menu (themes override these) */
+  --btn-bg: var(--accent);
+  --btn-bg-hover: var(--accent-hi);
+  --btn-ink: var(--accent-ink);
+  --nav-bg: rgb(17 15 13 / 0.78);
+  --menu-bg: #1c1916;
+  --scrollbar: #3a342e;
+
   --rh: #ff3b30;
   /* The app's red, deepened for text on light backgrounds (5.3:1 or more) */
   --rh-text: #c8281d;
@@ -44,6 +52,47 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
+/* Christmas page. Colors come from the app's winter theme. */
+.theme-christmas {
+  --bg: #031711;
+  --bg-raised: #0a231c;
+  --surface: #10302a;
+  --surface-2: #163a32;
+  --line: rgb(214 236 226 / 0.09);
+  --line-strong: rgb(214 236 226 / 0.17);
+
+  --text: #f2f5f1;
+  --text-2: #aebdb6;
+  --text-3: #93a39c;
+
+  --accent: #e3b663;
+  --accent-hi: #efc77b;
+  --accent-ink: #2a1a00;
+  --accent-soft: rgb(227 182 99 / 0.14);
+
+  --xmas-red: #c9312d;
+  --xmas-red-deep: #79211e;
+  --xmas-red-dark: #4f1614;
+  --snow: #fbfdff;
+  --snow-shade: #dce8ef;
+
+  --btn-bg: var(--xmas-red);
+  --btn-bg-hover: #b92a26;
+  --btn-ink: #fff;
+  --nav-bg: rgb(3 23 17 / 0.8);
+  --menu-bg: #0b241d;
+  --scrollbar: #1f3b33;
+}
+
+:root:has(.theme-christmas) {
+  --scrollbar: #1f3b33;
+}
+
+/* Snow along the top edge of a card, like the app's winter playlists */
+:root {
+  --snowcap-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cpath d='M0 0H160V7C154 7 152 13 146 13S139 7 133 7C126 7 124 16 116 16S107 7 100 7C94 7 93 11 88 11S82 7 76 7C69 7 67 15 60 15S52 7 45 7C38 7 36 12 30 12S23 7 17 7C11 7 9 10 5 10S1 7 0 7Z' fill='%23d4e2ea' transform='translate(0 2.6)'/%3E%3Cpath d='M0 0H160V7C154 7 152 13 146 13S139 7 133 7C126 7 124 16 116 16S107 7 100 7C94 7 93 11 88 11S82 7 76 7C69 7 67 15 60 15S52 7 45 7C38 7 36 12 30 12S23 7 17 7C11 7 9 10 5 10S1 7 0 7Z' fill='%23fbfdff'/%3E%3C/svg%3E");
+}
+
 /* ---------- Reset ---------- */
 *,
 *::before,
@@ -60,7 +109,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--nav-h) + 24px);
-  scrollbar-color: #3a342e transparent;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 
 body {
@@ -270,12 +319,12 @@ kbd {
 }
 
 .btn--primary {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
 }
 
 .btn--primary:hover {
-  background: var(--accent-hi);
+  background: var(--btn-bg-hover);
 }
 
 .btn--ghost {

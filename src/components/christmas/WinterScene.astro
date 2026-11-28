@@ -1,0 +1,139 @@
+---
+/**
+ * The snowy hillside from the bottom of the app's winter scan card: pine
+ * trees, a small cabin, a gift and a few sparkles. It keeps its proportions
+ * and crops at the right on narrow screens.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+type Tree = { x: number; base: number; h: number; tone?: 'dark' | 'light' };
+const trees: Tree[] = [
+  { x: 58, base: 214, h: 150 },
+  { x: 118, base: 210, h: 104, tone: 'light' },
+  { x: 404, base: 204, h: 74, tone: 'light' },
+  { x: 968, base: 206, h: 92, tone: 'light' },
+  { x: 1050, base: 214, h: 156 },
+  { x: 1128, base: 210, h: 98, tone: 'light' },
+];
+
+/** Three stacked tiers, each with a snow cap, plus a trunk. */
+const tree = ({ x, base, h }: Tree) => {
+  const tiers = [0, 1, 2].map((i) => {
+    const top = base - h + i * h * 0.24;
+    const bottom = base - h * 0.16 - (2 - i) * h * 0.2;
+    const half = h * (0.2 + i * 0.075);
+    const capY = top + (bottom - top) * 0.42;
+    const capHalf = half * 0.42;
+    return {
+      body: `M${x} ${top}L${x + half} ${bottom}Q${x} ${bottom + h * 0.045} ${x - half} ${bottom}Z`,
+      cap: `M${x} ${top}L${x + capHalf} ${capY}q${-capHalf * 0.25} ${h * 0.03} ${-capHalf * 0.5} 0t${-capHalf * 0.5} 0t${-capHalf * 0.5} 0t${-capHalf * 0.5} 0Z`,
+    };
+  });
+  const trunkW = Math.max(6, h * 0.07);
+  return { tiers, trunk: { x: x - trunkW / 2, y: base - h * 0.17, w: trunkW, h: h * 0.19 } };
+};
+
+const sparkles = [
+  { x: 540, y: 120, s: 9, delay: 0 },
+  { x: 680, y: 150, s: 6, delay: 1.2 },
+  { x: 250, y: 106, s: 5, delay: 2.1 },
+  { x: 880, y: 96, s: 7, delay: 0.6 },
+  { x: 1180, y: 84, s: 5, delay: 1.7 },
+];
+const star = (x: number, y: number, s: number) =>
+  `M${x} ${y - s}C${x + s * 0.12} ${y - s * 0.12} ${x + s * 0.12} ${y - s * 0.12} ${x + s} ${y}C${x + s * 0.12} ${y + s * 0.12} ${x + s * 0.12} ${y + s * 0.12} ${x} ${y + s}C${x - s * 0.12} ${y + s * 0.12} ${x - s * 0.12} ${y + s * 0.12} ${x - s} ${y}C${x - s * 0.12} ${y - s * 0.12} ${x - s * 0.12} ${y - s * 0.12} ${x} ${y - s}Z`;
+---
+
+<svg
+  class:list={['winter-scene', className]}
+  viewBox="0 0 1200 260"
+  preserveAspectRatio="xMinYMax slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <!-- Far hill -->
+  <path d="M0 196C120 172 240 168 380 186S650 170 800 184 1060 168 1200 182V260H0Z" fill="#e3edf3" />
+
+  {
+    trees.map((t) => {
+      const { tiers, trunk } = tree(t);
+      return (
+        <g class:list={['tree', t.tone === 'light' ? 'tree--light' : 'tree--dark']}>
+          <rect class="tree__trunk" x={trunk.x} y={trunk.y} width={trunk.w} height={trunk.h} rx="1.5" />
+          {tiers.map((tier) => (
+            <>
+              <path class="tree__tier" d={tier.body} />
+              <path class="tree__snow" d={tier.cap} />
+            </>
+          ))}
+        </g>
+      );
+    })
+  }
+
+  <!-- Cabin -->
+  <g class="cabin">
+    <rect x="292" y="134" width="14" height="30" fill="#5b3a22" />
+    <rect x="289" y="130" width="20" height="7" rx="3" fill="#fbfdff" />
+    <rect x="236" y="166" width="128" height="44" fill="#7b4b2a" />
+    <rect x="236" y="166" width="128" height="6" fill="#000" opacity="0.18" />
+    <path d="M220 170L262 138H340L380 170Z" fill="#fbfdff" />
+    <path d="M220 170L262 138H340L380 170" fill="none" stroke="#c9d6de" stroke-width="2" />
+    <rect x="252" y="178" width="22" height="16" rx="2" fill="#ffd66e" />
+    <rect x="326" y="178" width="22" height="16" rx="2" fill="#ffd66e" />
+    <rect x="290" y="180" width="20" height="30" rx="2" fill="#4a2c17" />
+    <circle cx="263" cy="186" r="22" fill="#ffd66e" opacity="0.14" />
+    <circle cx="337" cy="186" r="22" fill="#ffd66e" opacity="0.14" />
+  </g>
+
+  <!-- Gift -->
+  <g class="gift">
+    <rect x="1004" y="190" width="34" height="26" rx="2" fill="#d23b36" />
+    <rect x="1000" y="183" width="42" height="10" rx="2" fill="#e5463f" />
+    <rect x="1017" y="183" width="8" height="33" fill="#e9b85c" />
+    <path d="M1021 183c-6-10-16-8-14-2s10 3 14 2c4 1 12 4 14-2s-8-8-14 2z" fill="none" stroke="#e9b85c" stroke-width="3" />
+  </g>
+
+  <!-- Near snow -->
+  <path d="M0 214C150 200 300 212 460 206S760 196 920 208 1110 200 1200 206V260H0Z" fill="#fbfdff" />
+  <path d="M0 214C150 200 300 212 460 206S760 196 920 208 1110 200 1200 206" fill="none" stroke="#d6e3ea" stroke-width="2" />
+  <path d="M90 236C260 226 420 234 600 230S900 222 1100 232" fill="none" stroke="#e2ecf1" stroke-width="2" stroke-linecap="round" />
+
+  <g class="sparkles">
+    {sparkles.map((s) => <path d={star(s.x, s.y, s.s)} opacity={s.delay > 1 ? 0.6 : 0.9} />)}
+  </g>
+</svg>
+
+<style>
+  .winter-scene {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+
+  .tree--dark .tree__tier {
+    fill: #1e5a3a;
+  }
+
+  .tree--light .tree__tier {
+    fill: #2e7a4e;
+  }
+
+  .tree__snow {
+    fill: #fbfdff;
+  }
+
+  .tree__trunk {
+    fill: #5b3a22;
+  }
+
+  /* Static on purpose: animating SVG shapes runs on the main thread. */
+  .sparkles path {
+    fill: #fff;
+  }
+</style>

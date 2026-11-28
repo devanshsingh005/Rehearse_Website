@@ -7,15 +7,35 @@
 import Volume2 from '@lucide/astro/icons/volume-2';
 import RotateCcw from '@lucide/astro/icons/rotate-ccw';
 import AppStoreBadge from './AppStoreBadge.astro';
+import Snowfall from './christmas/Snowfall.astro';
 import { GCLEF_PATH } from '../data/notation';
+import { TWINKLE, type Step } from '../data/melodies';
 
-// "Twinkle Twinkle Little Star", first line: the same piece in the app screenshots.
-const MELODY: { n: string; d: number }[] = [
-  { n: 'C4', d: 1 }, { n: 'C4', d: 1 }, { n: 'G4', d: 1 }, { n: 'G4', d: 1 },
-  { n: 'A4', d: 1 }, { n: 'A4', d: 1 }, { n: 'G4', d: 2 },
-  { n: 'F4', d: 1 }, { n: 'F4', d: 1 }, { n: 'E4', d: 1 }, { n: 'E4', d: 1 },
-  { n: 'D4', d: 1 }, { n: 'D4', d: 1 }, { n: 'C4', d: 2 },
-];
+interface Props {
+  melody?: Step[];
+  /** Name of the piece, used in the finish message and for screen readers. */
+  piece?: string;
+  /** Which part of the piece this is, for screen readers. */
+  part?: string;
+  bpm?: number;
+  doneKicker?: string;
+  /** Words before the piece name in the finish message. */
+  doneLead?: string;
+  doneText?: string;
+  /** Snow on top of the card and snowfall when you finish. */
+  snow?: boolean;
+}
+
+const {
+  melody: MELODY = TWINKLE,
+  piece = 'Twinkle Twinkle Little Star',
+  part = 'first line',
+  bpm = 100,
+  doneKicker = 'Bravo!',
+  doneLead = 'You just played the first line of',
+  doneText = 'Rehearse does this for any sheet you scan, with both hands.',
+  snow = false,
+} = Astro.props;
 
 // ---- Staff geometry, in SVG user units ----
 const SPACE = 14;
@@ -35,11 +55,32 @@ const LABEL_Y = 146;
 // Font units → staff: the glyph's staff space is 250 units.
 const CLEF_SCALE = SPACE / 250;
 
+/** An ellipse as a path, so it can be combined with others (evenodd holes). */
+const ellipsePath = (cx: number, cy: number, rx: number, ry: number, deg: number) => {
+  const t = (deg * Math.PI) / 180;
+  const dx = +(rx * Math.cos(t)).toFixed(2);
+  const dy = +(rx * Math.sin(t)).toFixed(2);
+  return `M${cx + dx} ${cy + dy}A${rx} ${ry} ${deg} 1 0 ${cx - dx} ${cy - dy}A${rx} ${ry} ${deg} 1 0 ${cx + dx} ${cy + dy}Z`;
+};
+
 let beat = 0;
 const notes = MELODY.map(({ n, d }, i) => {
   const x = FIRST_MEASURE + Math.floor(beat / 4) * MEASURE + 28 + (beat % 4) * BEAT;
   beat += d;
-  return { i, n, d, x, y: noteY(n) };
+  const y = noteY(n);
+  const steps = diatonic(n) - diatonic('E4');
+  return {
+    i, n, d, x, y,
+    whole: d >= 4,
+    open: d >= 2,
+    stem: d < 4,
+    flag: d === 0.5,
+    dot: d === 1.5 || d === 3,
+    // Dots sit in a space: notes on a line move theirs up half a space.
+    dotY: steps % 2 === 0 ? y - SPACE / 2 : y,
+    ledger: steps <= -2,
+    trailW: Math.max(4, Math.min(d * BEAT - 18, END - 14 - (x + 9))),
+  };
 });
 const barlines = [1, 2, 3].map((m) => FIRST_MEASURE + m * MEASURE);
 
@@ -56,12 +97,14 @@ const ariaMelody = MELODY.map((m) => m.n).join(', ');
 ---
 
 <div
-  class="piano"
   data-piano
   data-melody={JSON.stringify(MELODY)}
   data-xs={JSON.stringify(notes.map((n) => n.x))}
   data-view-w={VIEW_W}
+  data-bpm={bpm}
+  class:list={['piano', { 'piano--snow': snow }]}
 >
+  {snow && <span class="piano__snowcap" aria-hidden="true" />}
   <div class="piano__bar">
     <p class="piano__prompt">
       <span data-prompt-label>Play</span>
@@ -98,7 +141,7 @@ const ariaMelody = MELODY.map((m) => m.n).join(', ');
         class="piano__svg"
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         role="img"
-        aria-label={`Sheet music for Twinkle Twinkle Little Star, first line: ${ariaMelody}`}
+        aria-label={`Sheet music for ${piece}, ${part}: ${ariaMelody}`}
       >
         <g class="staff-lines">
           {STAFF_LINES.map((y) => <line x1="8" x2={END + 2} y1={y} y2={y} />)}
@@ -124,14 +167,23 @@ const ariaMelody = MELODY.map((m) => m.n).join(', ');
         {
           notes.map((note) => (
             <g class:list={['n', { 'is-current': note.i === 0 }]} data-n={note.i}>
-              <rect class="trail" x={note.x + 9} y={note.y - 3} width={note.d * BEAT - 18} height="6" rx="3" />
-              {note.n === 'C4' && <line class="ledger" x1={note.x - 13} x2={note.x + 13} y1={note.y} y2={note.y} />}
-              {note.d === 2 ? (
+              <rect class="trail" x={note.x + 9} y={note.y - 3} width={note.trailW} height="6" rx="3" />
+              {note.ledger && <line class="ledger" x1={note.x - (note.whole ? 15 : 13)} x2={note.x + (note.whole ? 15 : 13)} y1={note.y} y2={note.y} />}
+              {note.whole ? (
+                <path class="head" fill-rule="evenodd" d={ellipsePath(note.x, note.y, 9.4, 6.1, 0) + ellipsePath(note.x, note.y, 4.6, 2.8, 52)} />
+              ) : note.open ? (
                 <ellipse class="head head--open" cx={note.x} cy={note.y} rx="7.1" ry="4.7" transform={`rotate(-22 ${note.x} ${note.y})`} />
               ) : (
                 <ellipse class="head" cx={note.x} cy={note.y} rx="8.2" ry="5.9" transform={`rotate(-22 ${note.x} ${note.y})`} />
               )}
-              <line class="stem" x1={note.x + 7.4} x2={note.x + 7.4} y1={note.y - 1.5} y2={note.y - 47} />
+              {note.stem && <line class="stem" x1={note.x + 7.4} x2={note.x + 7.4} y1={note.y - 1.5} y2={note.y - 47} />}
+              {note.flag && (
+                <path
+                  class="head"
+                  d={`M${note.x + 6.5} ${note.y - 47}c1.2 7.5 11.6 11.2 10.4 24.4c-.4-7.2-4.6-11.6-10.4-13.4z`}
+                />
+              )}
+              {note.dot && <circle class="head" cx={note.x + 14.5} cy={note.dotY} r="2.3" />}
               <text class="label" x={note.x} y={LABEL_Y}>{note.n}</text>
             </g>
           ))
@@ -162,9 +214,10 @@ const ariaMelody = MELODY.map((m) => m.n).join(', ');
   <p class="sr-only" aria-live="polite" data-live></p>
 
   <div class="piano__done" data-done hidden>
-    <p class="piano__done-kicker">Bravo!</p>
-    <p class="piano__done-title">You just played the first line of <em>Twinkle Twinkle Little Star.</em></p>
-    <p class="piano__done-text">Rehearse does this for any sheet you scan, with both hands.</p>
+    {snow && <Snowfall seed={7} class="piano__done-snow" />}
+    <p class="piano__done-kicker">{doneKicker}</p>
+    <p class="piano__done-title">{doneLead} <em>{piece}.</em></p>
+    <p class="piano__done-text">{doneText}</p>
     <div class="piano__done-actions">
       <AppStoreBadge height={46} />
       <button class="btn btn--ghost-dark" type="button" data-again>Play again</button>
@@ -180,7 +233,6 @@ const ariaMelody = MELODY.map((m) => m.n).join(', ');
     g: 'G4', y: 'G#4', h: 'A4', u: 'A#4', j: 'B4', k: 'C5',
   };
   const SEMITONES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-  const BEAT_SECONDS = 0.6; // 100 BPM
 
   const frequency = (note: string) => {
     const midi = 12 * (Number(note.at(-1)) + 1) + SEMITONES[note[0]] + (note[1] === '#' ? 1 : 0);
@@ -290,6 +342,7 @@ const ariaMelody = MELODY.map((m) => m.n).join(', ');
     const melody: Step[] = JSON.parse(root.dataset.melody ?? '[]');
     const xs: number[] = JSON.parse(root.dataset.xs ?? '[]');
     const viewW = Number(root.dataset.viewW);
+    const BEAT_SECONDS = 60 / Number(root.dataset.bpm || 100);
     const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
 
     const noteEls = [...root.querySelectorAll<SVGGElement>('[data-n]')];
@@ -477,8 +530,7 @@ const ariaMelody = MELODY.map((m) => m.n).join(', ');
     render(false);
   }
 
-  const root = document.querySelector<HTMLElement>('[data-piano]');
-  if (root) initPiano(root);
+  document.querySelectorAll<HTMLElement>('[data-piano]').forEach(initPiano);
 </script>
 
 <style>
@@ -945,6 +997,55 @@ const ariaMelody = MELODY.map((m) => m.n).join(', ');
 
   .btn--ghost-dark:hover {
     background: #fffaf2;
+  }
+
+  /* ---------- Winter variant ---------- */
+  .piano--snow {
+    padding-top: clamp(30px, 4vw, 36px);
+  }
+
+  .piano__snowcap {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 24px;
+    border-radius: inherit;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    background: var(--snowcap-image) repeat-x 0 0 / 160px 24px;
+    pointer-events: none;
+  }
+
+  .piano__done :global(.snowfall) {
+    border-radius: inherit;
+  }
+
+  .piano__done > :not(:global(.snowfall)) {
+    position: relative;
+  }
+
+  .piano--snow .piano__done {
+    z-index: 6;
+    background: rgb(5 29 22 / 0.95);
+    color: #f2f5f1;
+  }
+
+  .piano--snow .piano__done-kicker {
+    color: #e3b663;
+  }
+
+  .piano--snow .piano__done-text {
+    color: #aebdb6;
+  }
+
+  .piano--snow .btn--ghost-dark {
+    border-color: rgb(255 255 255 / 0.2);
+    background: rgb(255 255 255 / 0.06);
+    color: #f2f5f1;
+  }
+
+  .piano--snow .btn--ghost-dark:hover {
+    background: rgb(255 255 255 / 0.12);
   }
 
   @media (max-width: 640px) {

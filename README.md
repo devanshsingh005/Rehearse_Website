@@ -30,6 +30,10 @@ public/         Files copied as-is: CNAME, favicons, badge, og.jpg, robots.txt
 
 To update screenshots, replace the files in `src/assets/screens/` and keep the same names. Astro regenerates every size on the next build.
 
+## Christmas page
+
+`/christmas/` (`src/pages/christmas.astro`) shows off the app's winter theme. Its screenshots are in `src/assets/christmas/`, and the snow, Santa hat, pine branch and hillside are in `src/components/christmas/` and `src/lib/art/`. After the holidays, hide it by removing the Christmas entry from `NAV_LINKS` in `src/data/site.ts` and the "Christmas theme" link in `src/components/Footer.astro`.
+
 ## Deploying
 
 `.github/workflows/deploy.yml` builds the site on every push and publishes it to GitHub Pages when the push is to `main`.

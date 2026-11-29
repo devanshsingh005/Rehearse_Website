@@ -13,13 +13,29 @@ interface Props {
   active?: string;
   /** Hide from search engines (used by the 404 page). */
   noindex?: boolean;
+  /** Color theme for the whole page, including the nav and footer. */
+  theme?: 'christmas';
+  /** Link preview image in /public (1200 × 630) and its description. */
+  ogImage?: string;
+  ogImageAlt?: string;
+  /** Browser toolbar color on phones. */
+  themeColor?: string;
 }
 
-const { title, description = SITE.description, active, noindex = false } = Astro.props;
+const {
+  title,
+  description = SITE.description,
+  active,
+  noindex = false,
+  theme,
+  ogImage: ogImagePath = '/og.jpg',
+  ogImageAlt = 'Rehearse on iPhone: sheet music with labeled notes above a piano keyboard',
+  themeColor = '#110f0d',
+} = Astro.props;
 
 const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: turn your sheet music into guided practice`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL('/og.jpg', Astro.site).href;
+const ogImage = new URL(ogImagePath, Astro.site).href;
 ---
 
 <!doctype html>
@@ -31,7 +47,7 @@ const ogImage = new URL('/og.jpg', Astro.site).href;
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 
-    <meta name="theme-color" content="#110f0d" />
+    <meta name="theme-color" content={themeColor} />
     <!-- Safari on iPhone shows a native "Get" banner for the app -->
     <meta name="apple-itunes-app" content={`app-id=${SITE.appId}`} />
 
@@ -48,14 +64,14 @@ const ogImage = new URL('/og.jpg', Astro.site).href;
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Rehearse on iPhone: sheet music with labeled notes above a piano keyboard" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-serif" preload />
     <slot name="head" />
   </head>
-  <body>
+  <body class:list={[theme && `theme-${theme}`]}>
     <a class="skip-link" href="#main">Skip to content</a>
     <Nav active={active} />
     <main id="main">

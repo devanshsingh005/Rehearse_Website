@@ -1,0 +1,958 @@
+---
+import { Image, Picture } from 'astro:assets';
+import QRCode from 'qrcode';
+import ArrowDown from '@lucide/astro/icons/arrow-down';
+import Snowflake from '@lucide/astro/icons/snowflake';
+import Download from '@lucide/astro/icons/download';
+import Settings from '@lucide/astro/icons/settings';
+import Palette from '@lucide/astro/icons/palette';
+
+import Base from '../layouts/Base.astro';
+import Phone from '../components/Phone.astro';
+import Tablet from '../components/Tablet.astro';
+import PianoDemo from '../components/PianoDemo.astro';
+import AppStoreBadge from '../components/AppStoreBadge.astro';
+import Snowfall from '../components/christmas/Snowfall.astro';
+import SantaHat from '../components/christmas/SantaHat.astro';
+import WinterScene from '../components/christmas/WinterScene.astro';
+import { JINGLE_BELLS } from '../data/melodies';
+import { garlandSvg } from '../lib/art/garland';
+import { SITE } from '../data/site';
+
+import icon from '../assets/icon.png';
+import ipadHome from '../assets/christmas/ipad-home.png';
+import homeShot from '../assets/christmas/home.png';
+import libraryShot from '../assets/christmas/library.png';
+import searchShot from '../assets/christmas/search.png';
+import cropHat from '../assets/christmas/crop-hat.png';
+import cropPlaylists from '../assets/christmas/crop-playlists.png';
+import cropGarland from '../assets/christmas/crop-garland.png';
+import cropVillage from '../assets/christmas/crop-village.png';
+
+// Facts about the theme. Version 1.1 release notes: "Winter theme added."
+const THEME = {
+  version: '1.1',
+  settingsPath: 'Settings, then Theme under Appearance',
+};
+
+const qrSvg = await QRCode.toString(SITE.appStoreUrl, {
+  type: 'svg',
+  margin: 0,
+  errorCorrectionLevel: 'M',
+  color: { dark: '#031711', light: '#0000' },
+});
+
+// The right garland is inline so it appears with the first paint (it's in view
+// on every screen size). The left one is desktop-only and loads as a file.
+const garlandRight = garlandSvg(3).replace(
+  '<svg ',
+  '<svg class="xhero__garland" aria-hidden="true" focusable="false" ',
+);
+
+// Scattered snowflakes, like the app's backgrounds: [left %, top %, size px, opacity]
+const tileFlakes: [number, number, number, number][] = [
+  [12, 18, 16, 0.32], [82, 14, 20, 0.26], [24, 70, 22, 0.24], [72, 72, 14, 0.38], [90, 48, 12, 0.3], [42, 22, 11, 0.22],
+];
+
+const cropWidths = (img: ImageMetadata, list: number[]) => list.filter((w) => w < img.width).concat(img.width);
+
+const steps = [
+  { icon: Download, title: `Update to ${THEME.version}`, text: 'Get the latest version of Rehearse from the App Store. It’s free.' },
+  { icon: Settings, title: 'Open Settings', text: `Tap ${THEME.settingsPath}.` },
+  { icon: Palette, title: 'Choose winter', text: 'Pick the winter theme and your screens fill with snow.' },
+];
+---
+
+<Base
+  title="Christmas theme"
+  description={`Rehearse ${THEME.version} adds a Christmas theme: snow-capped playlists, a Santa hat on the scanner, pine branches and a snowy hillside. Play Jingle Bells right in your browser.`}
+  active="christmas"
+  theme="christmas"
+  themeColor="#031711"
+  ogImage="/og-christmas.jpg"
+  ogImageAlt="Rehearse with its Christmas theme on iPad and iPhone, under falling snow"
+>
+  <!-- ============ Hero ============ -->
+  <section class="xhero">
+    <Snowfall seed={2} class="xhero__snow" />
+    <Fragment set:html={garlandRight} />
+    <img class="xhero__garland xhero__garland--left" src="/art/garland-8.svg" width="420" height="240" alt="" loading="lazy" decoding="async" />
+
+    <div class="container xhero__inner">
+      <p class="pill intro" style="--i: 0">
+        <Snowflake size={16} stroke-width={2} aria-hidden="true" />
+        New in Rehearse {THEME.version}
+      </p>
+      <h1 class="h1 xhero__title intro" style="--i: 1">Deck the <em>keys.</em></h1>
+      <p class="xhero__lead intro" style="--i: 2">
+        Rehearse has a Christmas theme. Snow settles on your playlists, the scanner wears a Santa hat, and pine
+        branches hang over every screen. Same practice tools, just cozier.
+      </p>
+      <div class="xhero__cta intro" style="--i: 3">
+        <AppStoreBadge height={52} />
+        <a class="btn btn--ghost" href="#play">Play Jingle Bells <ArrowDown aria-hidden="true" /></a>
+      </div>
+      <p class="xhero__meta intro" style="--i: 4">Free update · iPhone and iPad · iOS {SITE.minimumIOS} or later</p>
+    </div>
+
+    <div class="container">
+      <div class="devices intro" style="--i: 4">
+        <div class="devices__tilt">
+          <div class="devices__ipad">
+            <Tablet
+              src={ipadHome}
+              alt="Rehearse on iPad with the winter theme: a deep red scan card wearing a Santa hat above a snowy hillside with a cabin, snow-capped playlists and a list of recent uploads."
+              widths={[640, 900, 1200, 1600, 2000]}
+              sizes="(min-width: 1180px) 930px, (min-width: 641px) 80vw, 82vw"
+              priority
+            />
+          </div>
+          <div class="devices__iphone">
+            <Phone
+              src={homeShot}
+              alt="Rehearse on iPhone with the winter theme: pine branches with red berries above the Home screen, and a Santa hat on the scan card."
+              widths={[200, 300, 420, 560, 760]}
+              sizes="(min-width: 1180px) 260px, (min-width: 641px) 24vw, 36vw"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Details ============ -->
+  <section class="section" id="details">
+    <div class="container">
+      <header class="section-head section-head--center reveal">
+        <p class="eyebrow">What's new</p>
+        <h2 class="h2">Little touches <em>on every screen.</em></h2>
+        <p class="lead">The winter theme changes how Rehearse looks. Your songs, scans and practice tools stay the same.</p>
+      </header>
+
+      <div class="bento">
+        <article class="tile tile--hat reveal">
+          <div class="tile__visual">
+            <Picture
+              src={cropHat}
+              alt="Close-up of the scan card with a Santa hat on its corner, under a pine branch with red berries and the notification bell."
+              widths={cropWidths(cropHat, [360])}
+              sizes="(min-width: 1000px) 380px, (min-width: 700px) 90vw, 92vw"
+              formats={['avif']}
+              fallbackFormat="webp"
+              quality={74}
+            />
+          </div>
+          <div class="tile__text">
+            <h3 class="h3">A Santa hat on the scanner</h3>
+            <p>The scan card turns a deep red and puts on a hat for the season.</p>
+          </div>
+        </article>
+
+        <article class="tile tile--playlists reveal">
+          <div class="tile__visual">
+            <Picture
+              src={cropPlaylists}
+              alt="Three playlist covers in gold, purple and coral, each with snow along its top edge."
+              widths={cropWidths(cropPlaylists, [520, 800, 1100])}
+              sizes="(min-width: 1000px) 780px, 92vw"
+              formats={['avif']}
+              fallbackFormat="webp"
+              quality={74}
+            />
+          </div>
+          <div class="tile__text">
+            <h3 class="h3">Snow on your playlists</h3>
+            <p>Every playlist cover gets a fresh layer of snow.</p>
+          </div>
+        </article>
+
+        <article class="tile tile--garland reveal">
+          <div class="tile__visual">
+            <Picture
+              src={cropGarland}
+              alt="A pine branch with red berries and a red ornament hanging from it, from the Search screen."
+              widths={cropWidths(cropGarland, [360])}
+              sizes="(min-width: 1000px) 380px, (min-width: 700px) 45vw, 92vw"
+              formats={['avif']}
+              fallbackFormat="webp"
+              quality={74}
+            />
+          </div>
+          <div class="tile__text">
+            <h3 class="h3">Pine, berries and ornaments</h3>
+            <p>Branches hang in the top corner of each screen, with an ornament on Search.</p>
+          </div>
+        </article>
+
+        <article class="tile tile--snow reveal">
+          <div class="tile__visual tile__visual--snow">
+            <Snowfall seed={11} />
+            {
+              tileFlakes.map(([x, y, size, opacity]) => (
+                <Snowflake
+                  class="tile__speck"
+                  size={size}
+                  stroke-width={1.5}
+                  aria-hidden="true"
+                  style={`left: ${x}%; top: ${y}%; opacity: ${opacity}`}
+                />
+              ))
+            }
+            <span class="tile__flake"><Snowflake size={64} stroke-width={1.1} aria-hidden="true" /></span>
+          </div>
+          <div class="tile__text">
+            <h3 class="h3">Snowflakes</h3>
+            <p>Soft snowflakes are scattered across the backgrounds.</p>
+          </div>
+        </article>
+
+        <article class="tile tile--village reveal">
+          <div class="tile__visual">
+            <Picture
+              src={cropVillage}
+              alt="A snowy hillside with pine trees and a small cabin with lit windows, along the bottom of the scan card."
+              widths={cropWidths(cropVillage, [600, 900])}
+              sizes="(min-width: 1000px) 1160px, 92vw"
+              formats={['avif']}
+              fallbackFormat="webp"
+              quality={74}
+            />
+          </div>
+          <div class="tile__text">
+            <h3 class="h3">A cabin in the snow</h3>
+            <p>Pine trees, a little cabin and a wrapped gift sit on a snowy hill under the scanner and in Search.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Play ============ -->
+  <section class="section play" id="play">
+    <div class="container">
+      <header class="section-head section-head--center reveal">
+        <p class="eyebrow">Try it</p>
+        <h2 class="h2">Play <em>Jingle Bells.</em></h2>
+        <p class="lead">Press the key that lights up and the music moves with you. It’s the start of the chorus, practiced the way Rehearse teaches it.</p>
+      </header>
+      <div class="reveal">
+        <PianoDemo
+          melody={JINGLE_BELLS}
+          piece="Jingle Bells"
+          part="start of the chorus"
+          bpm={116}
+          doneKicker="Merry Christmas!"
+          doneLead="You just played"
+          doneText="Scan any carol in Rehearse and practice it the same way, with both hands."
+          snow
+        />
+      </div>
+      <p class="play__hint">
+        Turn your sound on. <span class="play__hint-kbd">On a computer, you can also use the <kbd>A</kbd> to <kbd>K</kbd> keys.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ Every screen ============ -->
+  <section class="section" id="screens">
+    <div class="container screens">
+      <div class="screens__copy reveal">
+        <p class="eyebrow">Every screen</p>
+        <h2 class="h2">The whole app, <em>wrapped for winter.</em></h2>
+        <p class="lead">From your song library to search, the theme follows you around the app, on iPhone and iPad.</p>
+        <ul class="screens__list" role="list">
+          <li><strong>Library</strong> Songs to learn, under a pine branch.</li>
+          <li><strong>Search</strong> An ornament above and gifts under the trees.</li>
+          <li><strong>iPad</strong> The same theme, with room for playlists and recent uploads side by side.</li>
+        </ul>
+      </div>
+      <div class="screens__phones">
+        <div class="screens__phone screens__phone--back reveal">
+          <Phone
+            src={libraryShot}
+            alt="The Rehearse Library with the winter theme: songs like Scarborough Fair and London Bridge under a pine branch, with snowflakes in the background."
+            widths={[260, 400, 560, 760]}
+            sizes="(min-width: 1000px) 290px, 44vw"
+          />
+        </div>
+        <div class="screens__phone screens__phone--front reveal">
+          <Phone
+            src={searchShot}
+            alt="The Rehearse Search screen with the winter theme: a pine branch with a red ornament at the top and snowy trees with a gift at the bottom."
+            widths={[260, 400, 560, 760]}
+            sizes="(min-width: 1000px) 290px, 44vw"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ How to turn it on ============ -->
+  <section class="section turn-on" id="turn-on">
+    <div class="container">
+      <header class="section-head section-head--center reveal">
+        <p class="eyebrow">How to get it</p>
+        <h2 class="h2">Turn it on <em>in Settings.</em></h2>
+      </header>
+      <ol class="how" role="list">
+        {
+          steps.map(({ icon: Icon, title, text }, i) => (
+            <li class="how__step reveal">
+              <span class="how__icon" aria-hidden="true">
+                <Icon size={24} stroke-width={1.75} />
+              </span>
+              <p class="how__num">Step {i + 1}</p>
+              <h3 class="h3">{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ Download ============ -->
+  <section class="gift" id="download">
+    <div class="container">
+      <div class="gift__card reveal">
+        <SantaHat class="gift__hat" />
+        <div class="gift__inner">
+          <Snowfall seed={5} />
+          <span class="gift__corner gift__corner--tl" aria-hidden="true"></span>
+          <span class="gift__corner gift__corner--tr" aria-hidden="true"></span>
+          <div class="gift__body">
+            <div class="gift__copy">
+              <Image src={icon} alt="" width={72} height={72} densities={[1, 2, 3]} class="gift__icon" />
+              <h2 class="h2">Merry Christmas <em>from Rehearse.</em></h2>
+              <p>Scan a carol tonight and practice it note by note.</p>
+              <div class="gift__actions">
+                <AppStoreBadge height={52} />
+              </div>
+            </div>
+            <div class="gift__qr">
+              <div class="gift__qr-code" role="img" aria-label="QR code that opens Rehearse on the App Store" set:html={qrSvg} />
+              <p>Scan with your iPhone or iPad camera</p>
+            </div>
+          </div>
+          <WinterScene class="gift__scene" />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+  .xhero {
+    position: relative;
+    margin-top: calc(-1 * var(--nav-h));
+    padding: calc(var(--nav-h) + clamp(56px, 9vw, 112px)) 0 clamp(8px, 2vw, 24px);
+    overflow-x: clip;
+    background:
+      radial-gradient(56% 42% at 50% 0%, rgb(227 182 99 / 0.17), transparent 72%),
+      radial-gradient(44% 28% at 50% 66%, rgb(201 49 45 / 0.2), transparent 100%),
+      var(--bg);
+  }
+
+  /* Snow falls around the headline, not through it */
+  .xhero :global(.xhero__snow) {
+    z-index: 0;
+    -webkit-mask-image: radial-gradient(ellipse 30% 19% at 50% 27%, transparent 45%, #000 100%);
+    mask-image: radial-gradient(ellipse 30% 19% at 50% 27%, transparent 45%, #000 100%);
+  }
+
+  @media (max-width: 640px) {
+    .xhero :global(.xhero__snow) {
+      -webkit-mask-image: linear-gradient(#000 7%, transparent 15%, transparent 47%, #000 56%);
+      mask-image: linear-gradient(#000 7%, transparent 15%, transparent 47%, #000 56%);
+    }
+  }
+
+  .xhero :global(.xhero__garland) {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    top: calc(var(--nav-h) - 6px);
+    right: -8px;
+    width: clamp(170px, 30vw, 430px);
+    height: auto;
+  }
+
+  .xhero :global(.xhero__garland--left) {
+    right: auto;
+    left: -8px;
+    width: clamp(0px, 21vw, 300px);
+    transform: scaleX(-1);
+    opacity: 0.9;
+  }
+
+  .xhero__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 15px 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgb(227 182 99 / 0.35);
+    background: rgb(227 182 99 / 0.08);
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .xhero__title {
+    margin-top: 26px;
+    font-size: clamp(3.4rem, 1.6rem + 7.4vw, 7.6rem);
+  }
+
+  .xhero__lead {
+    max-width: 620px;
+    margin-top: 26px;
+    font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);
+    color: var(--text-2);
+  }
+
+  .xhero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 36px;
+  }
+
+  .xhero__meta {
+    margin-top: 18px;
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  /* iPad with the iPhone in front of it */
+  .devices {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: clamp(56px, 8vw, 88px) auto 0;
+  }
+
+  .devices__tilt {
+    position: relative;
+    padding-right: 13%;
+    padding-bottom: 6%;
+    transform-origin: 50% 0%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .devices__tilt {
+        animation: device-rise linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 40%;
+      }
+    }
+  }
+
+  @keyframes device-rise {
+    from {
+      transform: perspective(1800px) rotateX(16deg) scale(0.93);
+    }
+  }
+
+  .devices__iphone {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 25%;
+    filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.45));
+  }
+
+  @media (max-width: 640px) {
+    .xhero :global(.xhero__garland) {
+      top: calc(var(--nav-h) - 10px);
+      width: 150px;
+    }
+
+    .xhero :global(.xhero__garland--left) {
+      display: none;
+    }
+
+    .devices__tilt {
+      padding-right: 16%;
+      padding-bottom: 22%;
+    }
+
+    .devices__iphone {
+      width: 37%;
+      right: -2%;
+    }
+  }
+
+  /* ---------- Bento ---------- */
+  .bento {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-areas:
+      'hat playlists playlists'
+      'hat garland snow'
+      'village village village';
+    gap: clamp(14px, 1.8vw, 20px);
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--bg-raised);
+    overflow: hidden;
+  }
+
+  /* Snow along the top of every tile, like the app's playlists */
+  .tile::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: 24px;
+    background: var(--snowcap-image) repeat-x 0 0 / 160px 24px;
+    pointer-events: none;
+  }
+
+  .tile--hat {
+    grid-area: hat;
+  }
+
+  .tile--playlists {
+    grid-area: playlists;
+  }
+
+  .tile--garland {
+    grid-area: garland;
+  }
+
+  .tile--snow {
+    grid-area: snow;
+  }
+
+  .tile--village {
+    grid-area: village;
+  }
+
+  .tile__visual {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: #031711;
+    overflow: hidden;
+  }
+
+  .tile__visual :global(picture) {
+    display: contents;
+  }
+
+  .tile__visual :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .tile--hat .tile__visual {
+    aspect-ratio: 520 / 840;
+  }
+
+  .tile--hat .tile__visual :global(img) {
+    object-position: 50% 52%;
+  }
+
+  .tile--playlists .tile__visual {
+    aspect-ratio: 1320 / 466;
+  }
+
+  .tile--garland .tile__visual,
+  .tile--snow .tile__visual {
+    aspect-ratio: 500 / 290;
+  }
+
+  .tile--village .tile__visual {
+    aspect-ratio: 1200 / 304;
+    background: #79211e;
+  }
+
+  .tile__visual--snow {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(60% 80% at 50% 40%, rgb(227 182 99 / 0.12), transparent 70%),
+      linear-gradient(#0b2a22, #031711);
+  }
+
+  .tile__visual--snow :global(.tile__speck) {
+    position: absolute;
+    color: #fff;
+  }
+
+  /* The HTML wrapper turns, not the SVG, so the GPU can animate it. */
+  .tile__flake {
+    position: relative;
+    display: block;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tile__flake {
+      animation: flake-turn 24s linear infinite;
+    }
+  }
+
+  @keyframes flake-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .tile__text {
+    padding: 22px 26px 26px;
+  }
+
+  .tile__text p {
+    margin-top: 6px;
+    color: var(--text-2);
+  }
+
+  @media (max-width: 999px) {
+    .bento {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        'hat hat'
+        'playlists playlists'
+        'garland snow'
+        'village village';
+    }
+
+    .tile--hat .tile__visual {
+      aspect-ratio: 16 / 9;
+    }
+
+    .tile--hat .tile__visual :global(img) {
+      object-position: 50% 56%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .bento {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'hat' 'playlists' 'garland' 'snow' 'village';
+    }
+
+    .tile--hat .tile__visual {
+      aspect-ratio: 1;
+    }
+
+    .tile--village .tile__visual {
+      aspect-ratio: 2.4;
+    }
+
+    .tile--village .tile__visual :global(img) {
+      object-position: 22% 50%;
+    }
+  }
+
+  /* ---------- Play ---------- */
+  .play {
+    background:
+      radial-gradient(52% 44% at 50% 62%, rgb(201 49 45 / 0.16), transparent 75%),
+      linear-gradient(var(--bg), var(--bg-raised) 50%, var(--bg));
+  }
+
+  .play__hint {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 0.9375rem;
+    color: var(--text-3);
+  }
+
+  .play__hint kbd {
+    display: inline-block;
+    min-width: 1.8em;
+    padding: 0 6px;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    background: rgb(255 255 255 / 0.04);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-2);
+  }
+
+  @media not ((hover: hover) and (pointer: fine)) {
+    .play__hint-kbd {
+      display: none;
+    }
+  }
+
+  /* ---------- Every screen ---------- */
+  .screens {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .screens__copy .lead {
+    margin-top: 20px;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    color: var(--text-2);
+  }
+
+  .screens__list {
+    display: grid;
+    gap: 14px;
+    margin-top: 32px;
+  }
+
+  .screens__list li {
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--bg-raised);
+    color: var(--text-2);
+  }
+
+  .screens__list strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text);
+    font-weight: 620;
+  }
+
+  .screens__phones {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding-block: 24px;
+  }
+
+  .screens__phone {
+    width: min(290px, 46%);
+  }
+
+  .screens__phone--back {
+    margin-top: 64px;
+    rotate: -5deg;
+    margin-right: -6%;
+  }
+
+  .screens__phone--front {
+    rotate: 4deg;
+    margin-left: -6%;
+  }
+
+  @media (max-width: 860px) {
+    .screens {
+      grid-template-columns: 1fr;
+    }
+
+    .screens__phones {
+      order: -1;
+    }
+  }
+
+  /* ---------- How to turn it on ---------- */
+  .turn-on {
+    padding-top: 0;
+  }
+
+  .how {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(14px, 2vw, 20px);
+    counter-reset: step;
+  }
+
+  .how__step {
+    padding: 30px 28px 32px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(90% 120% at 0% 0%, rgb(227 182 99 / 0.08), transparent 60%),
+      var(--bg-raised);
+  }
+
+  .how__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .how__num {
+    margin-top: 22px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .how__step .h3 {
+    margin-top: 6px;
+  }
+
+  .how__step p:last-child {
+    margin-top: 8px;
+    color: var(--text-2);
+  }
+
+  @media (max-width: 860px) {
+    .how {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- Download card (the app's winter scan card) ---------- */
+  .gift {
+    padding-block: clamp(48px, 6vw, 80px) clamp(72px, 8.5vw, 120px);
+  }
+
+  .gift__card {
+    position: relative;
+  }
+
+  .gift :global(.gift__hat) {
+    position: absolute;
+    z-index: 3;
+    top: clamp(-58px, -4.4vw, -34px);
+    right: clamp(-28px, -2vw, -10px);
+    width: clamp(118px, 14vw, 190px);
+    height: auto;
+    rotate: 14deg;
+  }
+
+  .gift__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(#4f1614, #79211e 72%);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.06),
+      0 60px 120px -50px rgb(0 0 0 / 0.8);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .gift__corner {
+    position: absolute;
+    z-index: 1;
+    width: 48px;
+    height: 48px;
+    border: 3.5px solid #e3b663;
+    pointer-events: none;
+  }
+
+  .gift__corner--tl {
+    top: 24px;
+    left: 24px;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: 18px;
+  }
+
+  .gift__corner--tr {
+    top: 24px;
+    right: 24px;
+    border-left: 0;
+    border-bottom: 0;
+    border-top-right-radius: 18px;
+  }
+
+  .gift__body {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 40px;
+    padding: clamp(56px, 7vw, 88px) clamp(28px, 6vw, 80px) clamp(12px, 2vw, 24px);
+  }
+
+  .gift :global(.gift__icon) {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.55);
+  }
+
+  .gift__copy .h2 {
+    margin-top: 24px;
+  }
+
+  .gift__copy .h2 em {
+    color: #efc77b;
+  }
+
+  .gift__copy p {
+    max-width: 40ch;
+    margin-top: 14px;
+    font-size: 1.125rem;
+    color: #f6d9d2;
+  }
+
+  .gift__actions {
+    margin-top: 28px;
+  }
+
+  .gift__qr {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .gift__qr-code {
+    width: 156px;
+    padding: 14px;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 24px 50px -20px rgb(0 0 0 / 0.7);
+  }
+
+  .gift__qr-code :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  .gift__qr p {
+    font-size: 0.875rem;
+    color: #f1c7be;
+  }
+
+  .gift :global(.gift__scene) {
+    position: relative;
+    z-index: 1;
+    height: clamp(130px, 21vw, 250px);
+  }
+
+  @media (max-width: 860px), (pointer: coarse) {
+    .gift__body {
+      grid-template-columns: 1fr;
+    }
+
+    .gift__qr {
+      display: none;
+    }
+  }
+</style>

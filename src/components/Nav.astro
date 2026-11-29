@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Menu from '@lucide/astro/icons/menu';
 import X from '@lucide/astro/icons/x';
+import Snowflake from '@lucide/astro/icons/snowflake';
 import icon from '../assets/icon.png';
 import AppStoreBadge from './AppStoreBadge.astro';
 import { NAV_LINKS, SITE } from '../data/site';
@@ -23,7 +24,12 @@ const { active } = Astro.props;
     <nav class="nav__links" aria-label="Main">
       {
         NAV_LINKS.map((link) => (
-          <a href={link.href} aria-current={'key' in link && link.key === active ? 'page' : undefined}>
+          <a
+            href={link.href}
+            aria-current={'key' in link && link.key === active ? 'page' : undefined}
+            class:list={{ 'is-festive': 'key' in link && link.key === 'christmas' }}
+          >
+            {'key' in link && link.key === 'christmas' && <Snowflake size={15} stroke-width={2} aria-hidden="true" />}
             {link.label}
           </a>
         ))
@@ -51,8 +57,13 @@ const { active } = Astro.props;
       {
         NAV_LINKS.map((link) => (
           <li>
-            <a href={link.href} aria-current={'key' in link && link.key === active ? 'page' : undefined}>
+            <a
+              href={link.href}
+              aria-current={'key' in link && link.key === active ? 'page' : undefined}
+              class:list={{ 'is-festive': 'key' in link && link.key === 'christmas' }}
+            >
               {link.label}
+              {'key' in link && link.key === 'christmas' && <Snowflake size={18} stroke-width={2} aria-hidden="true" />}
             </a>
           </li>
         ))
@@ -83,7 +94,7 @@ const { active } = Astro.props;
     content: '';
     position: absolute;
     inset: 0;
-    background: rgb(17 15 13 / 0.78);
+    background: var(--nav-bg);
     -webkit-backdrop-filter: saturate(160%) blur(18px);
     backdrop-filter: saturate(160%) blur(18px);
     border-bottom: 1px solid var(--line);
@@ -134,7 +145,8 @@ const { active } = Astro.props;
   }
 
   .nav__links a {
-    padding: 8px 14px;
+    padding: 8px 13px;
+    white-space: nowrap;
     border-radius: 999px;
     font-size: 0.9375rem;
     font-weight: 500;
@@ -146,6 +158,18 @@ const { active } = Astro.props;
   .nav__links a[aria-current='page'] {
     color: var(--text);
     background: rgb(255 255 255 / 0.06);
+  }
+
+  .nav__links a.is-festive {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #e3b663;
+  }
+
+  .nav__links a.is-festive:hover,
+  .nav__links a.is-festive[aria-current='page'] {
+    color: #efc77b;
   }
 
   .nav__actions {
@@ -174,7 +198,7 @@ const { active } = Astro.props;
     display: none;
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 1000px) {
     .nav__links {
       display: none;
     }
@@ -206,7 +230,7 @@ const { active } = Astro.props;
     padding: 12px 12px 20px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-lg);
-    background: #1c1916;
+    background: var(--menu-bg);
     color: var(--text);
     box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.8);
     opacity: 0;
@@ -262,6 +286,13 @@ const { active } = Astro.props;
   .menu__list a:hover,
   .menu__list a[aria-current='page'] {
     background: rgb(255 255 255 / 0.06);
+  }
+
+  .menu__list a.is-festive {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #e3b663;
   }
 
   .menu :global(.menu__badge) {
